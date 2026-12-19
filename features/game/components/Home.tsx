@@ -7,7 +7,6 @@ import { GAMES, makeCode } from '../games'
 import { removeItem, setItem } from '../storage'
 import type { GameId } from '../types'
 import GameDetail from './GameDetail'
-import Spiral from '@/app/_components/Spiral'
 
 /** الصفحة الرئيسية: الاسم، بطاقات الألعاب، والدخول بكود */
 export default function Home() {
@@ -36,11 +35,7 @@ export default function Home() {
   return (
     <main className="wrap">
       <h1 className="title">
-        <span>وناسة</span>
-        <span className="flair" aria-hidden="true">
-          <Spiral className="spiral" />
-          <Spiral className="spiral yellow" />
-        </span>
+        <img className="logo" src="/logo.png" alt="وناسة" width={512} height={512} />
       </h1>
       <p className="tagline"><i aria-hidden="true" />غرفة اللعب<i aria-hidden="true" /></p>
       <p className="sub">اختار لعبة، اقرأ شرحها، وبعدين افتح غرفة وابعت الرابط لأصحابك.</p>
