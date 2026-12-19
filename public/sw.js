@@ -1,5 +1,6 @@
-// Service Worker بسيط: يخزّن الصفحات المزارة حتى يشتغل التطبيق بلا إنترنت
-const CACHE = 'game-rooms-v1'
+// Service Worker: يخزّن الأصول الثابتة فقط (سرعة + عمل جزئي بلا إنترنت).
+// الصفحات (navigation) تُجلب دائماً من الشبكة حتى لا تُعرض نسخة قديمة من التطبيق.
+const CACHE = 'game-rooms-v2'
 
 self.addEventListener('install', () => self.skipWaiting())
 
@@ -16,16 +17,17 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return
   const url = new URL(req.url)
   if (url.origin !== self.location.origin) return
+  // لا نخزّن صفحات HTML: تجيبها الشبكة دائماً، فما يصير المستخدم على نسخة قديمة
+  if (req.mode === 'navigate') return
 
+  // أصول Next.js الثابتة تحمل بصمة بالمحتوى (immutable) — آمنة للكاش
   event.respondWith(
-    fetch(req)
-      .then(res => {
-        if (res && res.status === 200 && res.type === 'basic') {
-          const copy = res.clone()
-          caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {})
-        }
-        return res
-      })
-      .catch(() => caches.match(req))
+    caches.match(req).then(hit => hit || fetch(req).then(res => {
+      if (res && res.status === 200 && res.type === 'basic') {
+        const copy = res.clone()
+        caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {})
+      }
+      return res
+    }))
   )
 })

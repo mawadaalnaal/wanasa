@@ -8,7 +8,10 @@ export default function PwaRegister() {
     if (!('serviceWorker' in navigator)) return
 
     const register = () => {
-      navigator.serviceWorker.register('/sw.js').catch(() => { /* تجاهل — ما نكسر الواجهة */ })
+      // updateViaCache: none — لا نستخدم نسخة قديمة مخزّنة من ملف الـ service worker
+      navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+        .then(reg => reg.update().catch(() => { /* تجاهل */ }))
+        .catch(() => { /* تجاهل — ما نكسر الواجهة */ })
     }
 
     if (document.readyState === 'complete') register()

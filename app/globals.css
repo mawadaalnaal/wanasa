@@ -58,6 +58,15 @@ a.btn{text-decoration:none;display:inline-block;text-align:center}
 .score{color:var(--muted)}
 .h3{font-family:var(--display);font-weight:400;font-size:1.2rem;margin:16px 0 10px}
 
+/* ===== دور اللاعب ورابط الدعوة ===== */
+.role{display:inline-block;font-weight:700;font-size:.95rem;border-radius:99px;padding:6px 16px;margin-bottom:20px}
+.role.host{background:rgba(255,210,63,.16);color:var(--yellow);border:2px solid rgba(255,210,63,.45)}
+.role.guest{background:rgba(61,219,177,.14);color:var(--mint);border:2px solid rgba(61,219,177,.4)}
+.invite{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin:4px 0 24px}
+.invite .note{margin:0 0 10px}
+.invite input{margin-bottom:12px;direction:ltr;text-align:left;font-size:.85rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.invite .row{margin:0}
+
 /* ===== أنميشن ناعم ومرح للأطراف ===== */
 @property --a{syntax:'<angle>';initial-value:0deg;inherits:false}
 @keyframes rot{to{--a:360deg}}

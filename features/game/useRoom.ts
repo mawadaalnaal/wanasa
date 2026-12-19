@@ -23,7 +23,7 @@ const BOT_CHANCE = 0.35
  * ومؤقت المرحلة الذي يدار كاملاً عند القائد (نموذج "القائد = السيرفر").
  */
 export function useRoom(code: string, identity: Identity | null) {
-  const [status, setStatus] = useState<ChannelStatus>(isLocal ? 'local' : 'supabase')
+  const [status, setStatus] = useState<ChannelStatus>(isLocal ? 'local' : 'connecting')
   const [players, setPlayers] = useState<PresenceMeta[]>([])
   const [state, setState] = useState<RoomState | null>(null)
   const [bots, setBots] = useState(0)

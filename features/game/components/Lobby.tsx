@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Button from '@/shared/ui/Button'
 import { MAX_BOTS } from '../bots'
 import type { ChannelStatus } from '../channel'
@@ -35,12 +35,23 @@ export default function Lobby({
 
   return (
     <main className="wrap">
+      <p className={'role ' + (isHost ? 'host' : 'guest')}>
+        {isHost ? 'أنت القائد — انت اللي تبدأ اللعبة' : 'أنت ضيف — بينضمّيت لنفس غرفة القائد'}
+      </p>
+
       <h2>كود الغرفة</h2>
       <div className="code" aria-label={'كود الغرفة ' + code}>
         {[...code].map((c, i) => <span key={i}>{c}</span>)}
       </div>
-      <div className="row"><CopyLink /></div>
 
+      <ShareLink code={code} />
+
+      {status === 'connecting' && (
+        <p className="note">جاري الاتصال بغرفة اللعب...</p>
+      )}
+      {status === 'error' && (
+        <p className="note" style={{ color: 'var(--pink)' }}>انقطع الاتصال بالغرفة — بيعيد المحاولة تلقائياً. تأكّد من الإنترنت.</p>
+      )}
       {status === 'local' && (
         <p className="note">وضع محلي (بدون مفاتيح Supabase): يشتغل فقط بين تبويبات نفس المتصفح. للعب عبر الأجهزة أضف مفاتيح Supabase في .env.local.</p>
       )}
@@ -101,15 +112,43 @@ export default function Lobby({
   )
 }
 
-/** زر نسخ رابط الدعوة — يحتفظ بحالته داخلية */
-function CopyLink() {
+/** رابط الدعوة: نصّ واضح + نسخ + مشاركة — يضمنون إنو القائد يبعت رابط الغرفة نفسه */
+function ShareLink({ code }: { code: string }) {
+  const [url, setUrl] = useState('')
   const [copied, setCopied] = useState(false)
 
+  useEffect(() => { setUrl(window.location.href) }, [])
+
   const copy = async () => {
-    await navigator.clipboard.writeText(window.location.href)
+    const link = url || window.location.href
+    try { await navigator.clipboard.writeText(link) } catch { /* تجاهل */ }
     setCopied(true)
     setTimeout(() => setCopied(false), 1800)
   }
 
-  return <Button variant="ghost" onClick={copy}>{copied ? 'تم النسخ' : 'نسخ رابط الدعوة'}</Button>
+  const share = async () => {
+    const link = url || window.location.href
+    if (navigator.share) {
+      try { await navigator.share({ title: 'وناسة', text: 'انضم لغرفة ' + code, url: link }) } catch { /* أُلغيت المشاركة */ }
+      return
+    }
+    copy()
+  }
+
+  return (
+    <div className="invite">
+      <p className="note">ابعت هالرابط لأصحابك — لما يفتحوه بيدخلوا نفس الغرفة مباشرة:</p>
+      <input
+        className="link"
+        readOnly
+        value={url}
+        onFocus={e => e.currentTarget.select()}
+        aria-label="رابط الدعوة"
+      />
+      <div className="row">
+        <Button onClick={copy}>{copied ? 'تم النسخ' : 'نسخ الرابط'}</Button>
+        <Button variant="ghost" onClick={share}>مشاركة</Button>
+      </div>
+    </div>
+  )
 }

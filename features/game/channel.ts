@@ -3,7 +3,7 @@ import { supabase } from './supabase'
 import type { GameState } from './types'
 
 /** وضع الاتصال الحالي للغرفة */
-export type ChannelStatus = 'supabase' | 'local' | 'local-blocked'
+export type ChannelStatus = 'connecting' | 'supabase' | 'error' | 'local' | 'local-blocked'
 
 /** بيانات اللاعب اللي تُبثّ مع الـ Presence */
 export type PresenceMeta = { id: string; name: string; game: string | null; at: number }
@@ -33,7 +33,7 @@ export function createRoomChannel(h: Handlers): RoomChannel {
   return supabase ? supabaseBackend(h) : localBackend(h)
 }
 
-function supabaseBackend({ code, me, meta, onState, onAct, onPresence }: Handlers): RoomChannel {
+function supabaseBackend({ code, me, meta, onState, onAct, onPresence, onStatus }: Handlers): RoomChannel {
   let ch: RealtimeChannel | null = null
   let closed = false
 
@@ -43,6 +43,7 @@ function supabaseBackend({ code, me, meta, onState, onAct, onPresence }: Handler
   }
 
   const connect = () => {
+    onStatus?.('connecting')
     const c = supabase!.channel('room:' + code, { config: { presence: { key: me } } })
     ch = c
     c.on('presence', { event: 'sync' }, () => onPresence(list()))
@@ -50,11 +51,13 @@ function supabaseBackend({ code, me, meta, onState, onAct, onPresence }: Handler
     c.on('broadcast', { event: 'act' }, ({ payload }) => onAct(payload as ActPayload))
     c.subscribe(status => {
       if (status === 'SUBSCRIBED') {
+        onStatus?.('supabase')
         c.track({ ...meta, at: Date.now() })
         return
       }
       // إعادة الاتصال تلقائياً عند انقطاع القناة
       if (!closed && (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT')) {
+        onStatus?.('error')
         setTimeout(() => {
           if (closed) return
           supabase!.removeChannel(c)
