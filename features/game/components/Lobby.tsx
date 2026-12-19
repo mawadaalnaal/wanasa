@@ -100,9 +100,12 @@ export default function Lobby({
 
       {isHost ? (
         <>
-          <Button disabled={!game || need > 0} onClick={onStart}>ابدأ اللعبة</Button>
+          <Button disabled={!game} onClick={onStart}>ابدأ اللعبة</Button>
           {need > 0 && (
-            <p className="note">لازم {need} لاعب إضافي. ابعت الرابط لأصحابك، أو أضف لاعبين تجريبيين لتجرّب لحالك.</p>
+            <p className="note">
+              اللعبة أحلى مع {need} لاعب إضافي على الأقل — ابعت الرابط لأصحابك أو أضف لاعبين تجريبيين.
+              بس بقدّرك تبدأ هلق لحالك إذا بدك.
+            </p>
           )}
         </>
       ) : (

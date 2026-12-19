@@ -37,7 +37,7 @@ export default function RoomPage() {
 
   // حالة تحميل: لسا ما قرأنا هوية اللاعب من المتصفح
   if (!identity) return <main className="wrap"><p className="note">جاري التحضير...</p></main>
-  if (!identity.name) return <NamePrompt onDone={saveName} />
+  if (!identity.name) return <NamePrompt code={code} onDone={saveName} />
 
   if (room.state) {
     return <LazyGame S={room.state} me={room.me} isHost={room.isHost} send={room.send} onEnd={room.end} />

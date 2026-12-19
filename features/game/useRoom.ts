@@ -134,10 +134,10 @@ export function useRoom(code: string, identity: Identity | null) {
     ...Array.from({ length: bots }, (_, k) => ({ id: 'bot' + k, name: botName(k), bot: true })),
   ], [players, bots])
 
-  /** اللعبة المختارة — يعلنها القائد عبر الـ Presence */
+  /** اللعبة المختارة — يعلنها القائد عبر الـ Presence (مع رجوع لاختيار القائد نفسه فوراً) */
   const gameId = useMemo<GameId | null>(
-    () => (players.find(p => p.game)?.game as GameId | undefined) ?? null,
-    [players],
+    () => ((players.find(p => p.game)?.game ?? identity?.game) as GameId | undefined) ?? null,
+    [players, identity],
   )
 
   const start = useCallback((id: GameId, lvl = 2) => {
