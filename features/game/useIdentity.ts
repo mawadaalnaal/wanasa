@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { getItem, setItem } from './storage'
+import { getItem, getSession, setItem, setSession } from './storage'
 
 const PID_KEY = 'pid'
 const NAME_KEY = 'name'
@@ -28,10 +28,11 @@ export function useIdentity(roomCode: string) {
   const [identity, setIdentity] = useState<Identity | null>(null)
 
   useEffect(() => {
-    let id = getItem(PID_KEY)
+    // المعرّف في جلسة التبويب (كل تبويب لاعب مستقل)، وعلم القيادة/الاسم يبقيان محفوظين
+    let id = getSession(PID_KEY)
     if (!id) {
       id = newId()
-      setItem(PID_KEY, id)
+      setSession(PID_KEY, id)
     }
     // القائد فقط من كتب game في مفتاح host:CODE — نص فاضي يعني لاعب داخل بكود
     const hosted = getItem('host:' + roomCode)

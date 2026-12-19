@@ -142,8 +142,12 @@ export function useRoom(code: string, identity: Identity | null) {
 
   const start = useCallback((id: GameId, lvl = 2) => {
     const list: Player[] = roster.map(p => ({ id: p.id, name: p.name }))
+    // ضمان وجود القائد دائماً — حتى لو بدأ قبل مزامنة الحضور، فيقدر يلعب
+    if (identity && !list.some(p => p.id === identity.id)) {
+      list.unshift({ id: identity.id, name: identity.name })
+    }
     push(createGame(id, list, lvl))
-  }, [push, roster])
+  }, [push, roster, identity])
 
   /** إرسال جواب اللاعب: القائد يسجّله محلياً، والباقي يرسله للقائد */
   const send = useCallback((v: string | number) => {
