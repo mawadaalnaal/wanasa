@@ -114,9 +114,17 @@ a.btn{text-decoration:none;display:inline-block;text-align:center}
 @keyframes drift3{50%{transform:translate(48px,-42px) scale(1.08)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-/* ===== شعار اللعبة (نفس صورة الشعار الأصلية) ===== */
-.title{margin:0 0 6px}
-.logo{display:block;width:min(58vw,228px);height:auto;border-radius:28px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+/* ===== خط لولبي ملون جنب العنوان ===== */
+.title{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.flair{display:inline-flex;align-items:center;gap:2px}
+.spiral{width:52px;height:52px;color:var(--pink);transform-origin:center;animation:twirl 12s ease-in-out infinite}
+.spiral.yellow{width:34px;height:34px;color:var(--yellow);margin-bottom:16px;animation:twirl 16s ease-in-out infinite reverse}
+.spiral path{fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+@keyframes twirl{
+  0%{transform:rotate(0) scale(.92)}
+  50%{transform:rotate(180deg) scale(1.06)}
+  100%{transform:rotate(360deg) scale(.92)}
+}
 
 /* ===== زر تنزيل التطبيق (الزاوية) ===== */
 .install{position:fixed;z-index:40;bottom:18px;right:18px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
