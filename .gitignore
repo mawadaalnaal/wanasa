@@ -1,0 +1,22 @@
+# تبعيات
+/node_modules
+
+# إخراج البناء
+/.next
+/out
+/build
+
+# متغيّرات البيئة (لا تُرفع — فيها مفاتيحك)
+.env
+.env.local
+.env*.local
+
+# ملفات النظام
+.DS_Store
+Thumbs.db
+
+# ملفات مؤقتة واختبارات
+.tmp-sim
+*.log
+*.tsbuildinfo
+next-env.d.ts
