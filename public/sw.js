@@ -1,6 +1,6 @@
-// Service Worker: يخزّن الأصول الثابتة فقط (سرعة + عمل جزئي بلا إنترنت).
-// الصفحات (navigation) تُجلب دائماً من الشبكة حتى لا تُعرض نسخة قديمة من التطبيق.
-const CACHE = 'game-rooms-v2'
+// Service Worker: يخزّن أصول Next.js ذات البصمة بالمحتوى فقط (سرعة + عمل جزئي بلا إنترنت).
+// الصفحات (navigation) والأيقونات تُجلب دائماً من الشبكة حتى لا تُعرض نسخة قديمة.
+const CACHE = 'game-rooms-v3'
 
 self.addEventListener('install', () => self.skipWaiting())
 
@@ -17,10 +17,10 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return
   const url = new URL(req.url)
   if (url.origin !== self.location.origin) return
-  // لا نخزّن صفحات HTML: تجيبها الشبكة دائماً، فما يصير المستخدم على نسخة قديمة
-  if (req.mode === 'navigate') return
+  // نخزّن فقط ملفات Next.js المبنية لأن أسماءها تحمل بصمة المحتوى (immutable).
+  // أي ملف تاني (أيقونات، manifest) مساره ثابت، فتخزينه يمنع تحديثه على الأجهزة.
+  if (!url.pathname.startsWith('/_next/static/')) return
 
-  // أصول Next.js الثابتة تحمل بصمة بالمحتوى (immutable) — آمنة للكاش
   event.respondWith(
     caches.match(req).then(hit => hit || fetch(req).then(res => {
       if (res && res.status === 200 && res.type === 'basic') {
