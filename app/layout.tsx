@@ -13,6 +13,8 @@ export const metadata: Metadata = {
   description: 'ألعاب جماعية أونلاين مع أصحابك',
   applicationName: 'وناسة',
   appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: 'وناسة' },
+  // كروم صار يعتبر apple-mobile-web-app-capable مهملة ويطلب mobile-web-app-capable
+  other: { 'mobile-web-app-capable': 'yes' },
 }
 
 export const viewport: Viewport = {
